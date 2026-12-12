@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
+import {encryptData} from "@/utils/encrypt/encryptData";
 
 export async function GET(request:Request) {
     const { searchParams } = new URL(request.url);
@@ -31,25 +32,26 @@ export async function GET(request:Request) {
                 if (getAccessToken.ok) {
                     cookieStore.delete('authorization_code')
                     const dataToken = await getAccessToken.json();
+
+                    const rawSessionData = {
+                        access_token: dataToken.access_token,
+                        isLoggedIn: (dataToken.access_token) ? true : false,
+                    }
+
+                    const encryptedAccessToken = await encryptData(JSON.stringify(rawSessionData), process.env.NEXT_PUBLIC_SECRET_AUTH!);
                     cookieStore.set({
-                        name: 'access_token',
-                        value: dataToken.access_token,
+                        name: '__Secure-SIDCC',
+                        value: encryptedAccessToken,
                         httpOnly: true,
                         secure: true,
                         maxAge: 7200
                     })
                     if (dataToken.access_token) {
-                        cookieStore.set({
-                            name: 'isLoggedIn',
-                            value: 'true',
-                            httpOnly: true,
-                            secure: true,
-                            maxAge: 7200
-                        })
+                        const encryptedRefreshToken = await encryptData(dataToken.refresh_token, process.env.NEXT_PUBLIC_SECRET_AUTH!);
                         if(dataToken.refresh_token) {
                             cookieStore.set({
-                                name: 'refresh_token',
-                                value: dataToken.refresh_token,
+                                name: '__Secure-RFRSH',
+                                value: encryptedRefreshToken,
                                 httpOnly: true,
                                 secure: true,
                                 maxAge: 7200
