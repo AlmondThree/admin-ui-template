@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
 
 import authorizationAttr from "@/manifest/json/authorizationAttr.json"
+import { decryptData } from "@/utils/encrypt/decryptData";
 
 export async function authHandler(request:NextRequest, next: () => void) {
 
@@ -13,14 +14,22 @@ export async function authHandler(request:NextRequest, next: () => void) {
     
     const cookieStore = await cookies();
 
-    if(cookieStore.get('isLoggedIn')) {
+    const encryptedSessionData = cookieStore.get('__Secure-SIDCC')?.value;
 
-        //Get Authorized roles from Manifest
+    if(encryptedSessionData) {
+
+        const decryptedSessionData = await decryptData(encryptedSessionData!, process.env.NEXT_PUBLIC_SECRET_AUTH!);
+
+        if(!decryptedSessionData) {
+            const url = request.nextUrl.clone();
+            url.pathname = '/unauthorized'
+            return NextResponse.redirect(url);
+        }
+
         const rolesClass = new Roles(authorizationAttr.mapAuthorizedRole);
         const authorizedRoles = rolesClass.getAuthorizedRoleByPath(request.nextUrl.pathname);
 
-        //Get user roles from Token
-        const tokenClass = new Token(cookieStore.get("access_token")?.value);
+        const tokenClass = new Token(JSON.parse(decryptedSessionData).access_token);
 
         const rolesUser : string [] | undefined = await tokenClass.getRoles();
 
