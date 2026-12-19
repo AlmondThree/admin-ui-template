@@ -3,6 +3,7 @@ import { jwtDecode } from "jwt-decode";
 
 export class Token {
     token: string | undefined;
+    tenantId: string | undefined;
     userId: string | undefined;
     username: string | undefined;
     employeeId: string | undefined;
@@ -32,6 +33,7 @@ export class Token {
 
     decryptToken() {
         const decodeToken = jwtDecode<{
+            tenant_id?: string,
             user_id?: string,
             username?: string,
             employee_id?: string,
@@ -41,6 +43,7 @@ export class Token {
         }>(this.token!);
 
         if(decodeToken) {
+            this.tenantId = decodeToken.tenant_id
             this.userId = decodeToken.user_id
             this.username = decodeToken.username
             this.employeeId = decodeToken.employee_id
@@ -48,6 +51,10 @@ export class Token {
             this.sessionId = decodeToken.session_id
             this.expired = decodeToken.expired
         }
+    }
+
+    async getTenantId() {
+        return this.tenantId;
     }
 
     async getUserId() {

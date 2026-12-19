@@ -5,6 +5,8 @@ import AppHeader from "@/layout/AppHeader";
 import AppSidebar from "@/layout/AppSidebar";
 import Backdrop from "@/layout/Backdrop";
 import React from "react";
+import { getNavigationItems } from "@/hooks/getNavigationData";
+import { useAuth } from "@/context/AuthContext";
 
 export default function AdminLayout({
   children,
@@ -12,6 +14,9 @@ export default function AdminLayout({
   children: React.ReactNode;
 }) {
   const { isExpanded, isHovered, isMobileOpen } = useSidebar();
+  const { Props } = useAuth();
+
+  const navItems = getNavigationItems(Props.roles);
 
   // Dynamic class for main content margin based on sidebar state
   const mainContentMargin = isMobileOpen
@@ -23,7 +28,7 @@ export default function AdminLayout({
   return (
     <div className="min-h-screen xl:flex">
       {/* Sidebar and Backdrop */}
-      <AppSidebar />
+      <AppSidebar navItemsFinal={navItems.navItemsFinal} othersItemsFinal={navItems.othersItemsFinal} />
       <Backdrop />
       {/* Main Content Area */}
       <div

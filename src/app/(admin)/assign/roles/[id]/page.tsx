@@ -3,6 +3,9 @@ import AssignRoleDetailsContent from "@/components/roles/AssignRoleDetailsConten
 import { UserData } from "@/models/User";
 import { Metadata } from "next";
 import React from "react";
+import { cookies } from 'next/headers';
+import { decryptData } from "@/utils/encrypt/decryptData";
+import { Token } from "@/models/Token";
 
 export const metadata: Metadata = {
   title: "Traxify Admin",
@@ -19,26 +22,40 @@ interface PageProps {
 export default async function AssignRolesDetails({ params }: PageProps) {
   const { id } = await params;
 
-  let resDataUser : UserData | null = null
+  let resDataUser: UserData | null = null
+
+  let tenantId = '';
+
+  const cookieStore = await cookies();
+
+  const cookieToken = cookieStore.get("__Secure-SIDCC")?.value;
+
+  if (cookieToken) {
+    const decryptedSessionData = await decryptData(cookieToken!, process.env.NEXT_PUBLIC_SECRET_AUTH!);
+    const tokenClass = new Token(JSON.parse(decryptedSessionData!).access_token);
+    tenantId = tokenClass.tenantId || '';
+  }
+
 
   //Fetch Data
-  try{
+  try {
     const apiCall = await fetch(
       `${process.env.NEXT_CURR_HOST}/api/user/${id}`,
       {
         method: "GET",
-        headers: 
-          {
-            'Content-Type': 'application/json',
-          }
-      } 
+        headers:
+        {
+          'Content-Type': 'application/json',
+          'x-tenant-id': tenantId,
+        }
+      }
     )
 
     if (apiCall.ok) {
       const res = await apiCall.json()
 
       const resData = res.data;
-      
+
       resDataUser = {
         id: resData[0].id,
         userName: resData[0].username,

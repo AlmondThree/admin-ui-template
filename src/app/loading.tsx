@@ -1,7 +1,7 @@
 export default function Loading() {
     return (
         <div>            
-            <div className="w-full h-full fixed top-0 left-0 bg-white opacity-75 z-50">
+            <div className="w-full h-full fixed top-0 left-0 bg-white opacity-75 z-99">
                 <div className="flex justify-center items-center mt-[45vh] ">
                     <div role="status" className="align-middle">
                         <svg aria-hidden="true" className="w-30 h-30 text-gray-200 animate-spin dark:text-gray-600 fill-blue-600" viewBox="0 0 100 101" fill="none" xmlns="http://www.w3.org/2000/svg">

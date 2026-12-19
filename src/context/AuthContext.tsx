@@ -5,9 +5,11 @@ import { createContext, useContext } from "react";
 
 export type AuthProps = {
     name: string,
+    tenantId: string,
     username: string,
     initial: string,
     email: string,
+    roles: string[],
 }
 
 type AuthContextType = {

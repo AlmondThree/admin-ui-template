@@ -4,6 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useSidebar } from "../context/SidebarContext";
+import { NavData } from "@/hooks/getNavigationData";
 import {
   BoxCubeIcon,
   ChevronDownIcon,
@@ -12,27 +13,31 @@ import {
   HorizontaLDots,
   InfoIcon,
   UserCircleIcon,
+  TaskIcon,
 } from "../icons/index";
 
-type NavItem = {
-  name: string;
-  icon: React.ReactNode;
+export type NavItem = {
+  icon?: React.ReactNode;
+  name: string;  
   path?: string;
   subItems?: { name: string; path: string; pro?: boolean; new?: boolean }[];
 };
 
-const navItems: NavItem[] = [
+export type SidebarProps = {
+  navItemsFinal: NavData[];
+  othersItemsFinal: NavData[];
+}
+
+const navItemRaw: NavItem[] = [
   {
     icon: <GridIcon />,
-    name: "Dashboard",
-    // subItems: [{ name: "Ecommerce", path: "/", pro: false }],
+    name: "Dashboard",    
     path: "/"
   },
   
   {
     name: "Logs",
     icon: <InfoIcon />,
-    // subItems: [{ name: "Basic Tables", path: "/logs", pro: false }],
     path: "/logs"
   },
   {
@@ -53,9 +58,14 @@ const navItems: NavItem[] = [
     ],
     path: "/scope",
   },
+  {
+    icon: <TaskIcon />,
+    name: "Services",
+    path: "/services",
+  },
 ];
 
-const othersItems: NavItem[] = [
+const othersItemsRaw: NavItem[] = [
   {
     icon: <UserCircleIcon />,
     name: "About",
@@ -63,9 +73,38 @@ const othersItems: NavItem[] = [
   },
 ];
 
-const AppSidebar: React.FC = () => {
+const AppSidebar: React.FC<SidebarProps> = ( {navItemsFinal, othersItemsFinal} ) => {
   const { isExpanded, isMobileOpen, isHovered, setIsHovered } = useSidebar();
   const pathname = usePathname();
+
+  let navItems : NavItem[] = []
+  let othersItems : NavItem[] = []
+
+  if (navItemsFinal) {
+    navItems = navItemsFinal.map((item) => {
+      const icon = navItemRaw.find((navItem) => navItem.name === item.name)?.icon;
+      const navItem: NavItem = {
+        icon: icon,
+        name: item.name,
+        path: item.path,
+        subItems: item.subItems
+      };
+      return navItem;
+    });
+  }
+
+  if (othersItemsFinal) {
+    othersItems = othersItemsFinal.map((item) => {
+      const icon = othersItemsRaw.find((othersItem) => othersItem.name === item.name)?.icon;
+      const navItem: NavItem = {
+        icon: icon,
+        name: item.name,
+        path: item.path,
+        subItems: item.subItems
+      };
+      return navItem;
+    });
+  }
 
   const renderMenuItems = (
     navItems: NavItem[],
