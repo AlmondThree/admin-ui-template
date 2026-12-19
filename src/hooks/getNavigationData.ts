@@ -37,6 +37,10 @@ const navItems: NavData[] = [
         name: "Services",
         path: "/services",
     },
+    {
+        name: "Pricing Methods",
+        path: "/pricing-methods"
+    }
 ];
 
 const othersItems: NavData[] = [
