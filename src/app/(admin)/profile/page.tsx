@@ -7,6 +7,8 @@ import { Metadata } from "next";
 import { cookies } from "next/headers";
 import React, { Suspense } from "react";
 
+import { decryptData } from "@/utils/encrypt/decryptData";
+
 export const metadata: Metadata = {
   title: "Traxify Admin",
   description: "Traxify admin Profile Page",
@@ -15,10 +17,18 @@ export const metadata: Metadata = {
 export default async function Profile() {
 
   const cookieStore = await cookies();
+  
+  const cookieToken = cookieStore.get("__Secure-SIDCC")?.value;
+  
+  let userId = undefined;
+  let tenantId = undefined;
 
-  const tokenObj = new Token(cookieStore.get('access_token')?.value);
-
-  const userId = await tokenObj.getUserId();
+  if (cookieToken) {
+    const decryptedSessionData = await decryptData(cookieToken!, process.env.NEXT_PUBLIC_SECRET_AUTH!);
+    const tokenClass = new Token(JSON.parse(decryptedSessionData!).access_token);
+    userId = tokenClass.userId;
+    tenantId = tokenClass.tenantId;
+  }
 
   const res = await fetch(
     `${process.env["NEXT_PUBLIC_BACKEND_HOST_AUTH"]}/api/auth/v1/users/${userId}`,
@@ -27,7 +37,8 @@ export default async function Profile() {
       headers: 
       {
         'Content-Type': 'application/json',
-        'x-api-key': `${process.env["NEXT_PUBLIC_API_KEY_AUTH"]}`
+        'x-api-key': `${process.env["NEXT_PUBLIC_API_KEY_AUTH"]}`,
+        'x-tenant-id': `${tenantId}`,
       },
     }
   )

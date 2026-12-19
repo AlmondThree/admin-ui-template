@@ -9,6 +9,8 @@ import { cookies } from 'next/headers';
 import { Token } from '@/models/Token';
 import { getInitialUsername } from '@/utils/transform/getInitialUsername';
 
+import { decryptData } from "@/utils/encrypt/decryptData";
+
 const outfit = Outfit({
   subsets: ["latin"],
 });
@@ -18,15 +20,26 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const cookieStore = await cookies();
-
-  const tokenObj = new Token(cookieStore.get('access_token')?.value);
 
   const AuthProps: AuthProps = {
+    tenantId: '',
     name: 'Donny Fadhillah',
-    username: await tokenObj.getUsername() ?? "",
+    username: '',
     initial: '',
-    email: 'donny.fadhillah@traxify.com'
+    email: 'donny.fadhillah@traxify.com',
+    roles: [],
+  }
+  
+  const cookieStore = await cookies();
+
+  const cookieToken = cookieStore.get("__Secure-SIDCC")?.value;
+
+  if (cookieToken) {
+    const decryptedSessionData = await decryptData(cookieToken!, process.env.NEXT_PUBLIC_SECRET_AUTH!);
+    const tokenClass = new Token(JSON.parse(decryptedSessionData!).access_token);
+    AuthProps.username = tokenClass.username || '';
+    AuthProps.tenantId = tokenClass.tenantId || '';
+    AuthProps.roles = await tokenClass.getRoles() || [];
   }
 
   AuthProps.initial = getInitialUsername(AuthProps.username);

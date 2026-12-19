@@ -11,10 +11,10 @@ const Pagination: React.FC<PaginationProps> = ({
 }) => {
   const pagesAroundCurrent = Array.from(
     { length: Math.min(3, totalPages) },
-    (_, i) => i + Math.max(currentPage - 1, 1)
+    (_, i) => (currentPage == totalPages) ? i + Math.max(currentPage - 2, 1) : i + Math.max(currentPage - 1, 1)
   );
-
   return (
+    
     <div className="flex items-center ">
       <button
         onClick={() => onPageChange(currentPage - 1)}

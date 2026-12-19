@@ -19,7 +19,6 @@
         {
             "path": "/logs",
             "authorizedRole": [
-                "admin.view",
                 "super.admin",
                 "admin.manage"
             ]
@@ -27,7 +26,6 @@
         {
             "path": "/assign/roles",
             "authorizedRole": [
-                "admin.view",
                 "super.admin",
                 "admin.manage"
             ]
@@ -35,7 +33,6 @@
         {
             "path": "/assign/roles/*",
             "authorizedRole": [
-                "admin.view",
                 "super.admin",
                 "admin.manage"
             ]
@@ -94,6 +91,28 @@
                 "admin.view",
                 "super.admin",
                 "admin.manage"
+            ]
+        },
+        {
+            "path": "/about",
+            "authorizedRole": [
+                "admin.view",
+                "super.admin",
+                "admin.manage"
+            ]
+        },
+        {
+            "path": "/services",
+            "authorizedRole": [
+                "traxify.admin",
+                "super.admin"
+            ]
+        },
+        {
+            "path": "/services/*",
+            "authorizedRole": [
+                "traxify.admin",
+                "super.admin"
             ]
         }
     ]

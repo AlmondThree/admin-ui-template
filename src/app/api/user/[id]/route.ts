@@ -9,8 +9,9 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
         method: "GET",
         headers: 
             {
-            'Content-Type': 'application/json',
-            'x-api-key': `${process.env["NEXT_PUBLIC_API_KEY_AUTH"]}`
+                'Content-Type': 'application/json',
+                'x-api-key': `${process.env["NEXT_PUBLIC_API_KEY_AUTH"]}`,
+                'x-tenant-id': request.headers.get('x-tenant-id') || '',
             },
         }
     )
