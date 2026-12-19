@@ -114,6 +114,20 @@
                 "traxify.admin",
                 "super.admin"
             ]
+        },
+        {
+            "path": "/pricing-methods",
+            "authorizedRole": [
+                "traxify.admin",
+                "super.admin"
+            ]
+        },
+        {
+            "path": "/pricing-methods/*",
+            "authorizedRole": [
+                "traxify.admin",
+                "super.admin"
+            ]
         }
     ]
 }

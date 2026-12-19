@@ -14,6 +14,7 @@ import {
   InfoIcon,
   UserCircleIcon,
   TaskIcon,
+  DollarLineIcon
 } from "../icons/index";
 
 export type NavItem = {
@@ -63,6 +64,11 @@ const navItemRaw: NavItem[] = [
     name: "Services",
     path: "/services",
   },
+  {
+    icon: <DollarLineIcon />,
+    name: "Pricing Methods",
+    path: "/pricing-methods"
+  }
 ];
 
 const othersItemsRaw: NavItem[] = [
